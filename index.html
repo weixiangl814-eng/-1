@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紅塵再相會 - 第五章：〈皇帝〉 電子書</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #1a1a1e;
+            font-family: "PingFang TC", "Microsoft JhengHei", "Noto Serif TC", serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #2b2b2b;
+        }
+        .book-container {
+            position: relative;
+            width: 1000px;
+            height: 680px;
+            perspective: 2000px;
+        }
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+        .page {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            top: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.85s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: pointer;
+            user-select: none;
+        }
+        .page-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            padding: 55px 50px;
+            box-shadow: inset 0 0 35px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .front {
+            background: #fdfcf7;
+            z-index: 2;
+            border-radius: 0 8px 8px 0;
+            border-left: 1px solid rgba(0,0,0,0.08);
+        }
+        .back {
+            background: #faf8f0;
+            transform: rotateY(180deg);
+            z-index: 1;
+            border-radius: 8px 0 0 8px;
+            border-right: 1px solid rgba(0,0,0,0.08);
+        }
+        
+        /* 頁面基本定位 */
+        .page.left-static {
+            left: 0;
+            transform: rotateY(0deg);
+            z-index: 0;
+            cursor: default;
+        }
+        .page.right-static {
+            left: 50%;
+            transform: rotateY(0deg);
+            z-index: 0;
+            cursor: default;
+        }
+        .page.flippable {
+            left: 50%;
+        }
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+        
+        /* 排版美化 */
+        .cover-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            border: 2px solid #7c6c5e;
+            padding: 30px;
+            background: #fefdfa;
+        }
+        .cover-title {
+            font-size: 34px;
+            color: #4a2312;
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 4px;
+        }
+        .cover-subtitle {
+            font-size: 18px;
+            color: #6b5344;
+            line-height: 1.6;
+        }
+        .cover-author {
+            font-size: 13px;
+            color: #a3a3a3;
+            margin-top: 80px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .chapter-header {
+            border-bottom: 1px solid #dfd5c6;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .chapter-title {
+            font-size: 12px;
+            color: #8a7968;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .section-title {
+            font-size: 16px;
+            color: #354649;
+            margin: 15px 0 18px 0;
+            font-weight: bold;
+            border-left: 4px solid #6c7a72;
+            padding-left: 12px;
+        }
+        .content-text {
+            font-size: 14.5px;
+            line-height: 1.85;
+            color: #2c2c2c;
+            text-align: justify;
+            margin-bottom: 16px;
+            text-indent: 2em;
+        }
+        .content-text.no-indent {
+            text-indent: 0;
+        }
+        .quote-box {
+            background-color: #f1ede4;
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-left: 4px solid #a89487;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #3e3129;
+        }
+        .lyrics-box {
+            background-color: #edf2f4;
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-left: 4px solid #8d99ae;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #2b2d42;
+            font-style: italic;
+        }
+        .page-number {
+            position: absolute;
+            bottom: 25px;
+            font-size: 12px;
+            color: #c0c0c0;
+            width: calc(100% - 100px);
+            display: flex;
+            justify-content: center;
+        }
+        .front .page-number { right: 50px; }
+        .back .page-number { left: 50px; }
+        
+        /* 側邊導覽按鈕 */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 26px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        .prev-btn { left: -100px; }
+        .next-btn { right: -100px; }
+        .prev-btn:active { transform: translateY(-50%) scale(0.93); }
+        .next-btn:active { transform: translateY(-50%) scale(0.93); }
+        
+        .hint {
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-container">
+        <button class="nav-btn prev-btn" id="prevBtn">&#10094;</button>
+        <button class="nav-btn next-btn" id="nextBtn">&#10095;</button>
+        
+        <div class="book" id="book">
+            <div class="page left-static">
+                <div class="page-side front" style="background: #e6e2d5;"></div>
+            </div>
+            <div class="page right-static">
+                <div class="page-side back" style="background: #e6e2d5;"></div>
+            </div>
+
+            <div class="page flippable">
+                <div class="page-side front">
+                    <div class="cover-content">
+                        <div class="cover-title">紅塵再相會</div>
+                        <div class="cover-subtitle">第五章：〈皇帝〉<br>(The Emperor)</div>
+                        <div style="font-size:14px; color:#7c6c5e; margin-top:12px;">—— 冰原上的鐵律與無聲的厚重 ——</div>
+                        <div class="cover-author">DIGITAL BOOK EDITION</div>
+                    </div>
+                    <div class="page-number">1</div>
+                </div>
+                <div class="page-side back">
+                    <div class="chapter-header">
+                        <div class="chapter-title">紅塵再相會 ｜ 第五章：〈皇帝〉</div>
+                    </div>
+                    <div class="section-title">【第一幕：西伯利亞的無情鐵律】</div>
+                    <div class="content-text">進入俄羅斯西伯利亞公路的第三天，天空呈現出一種近乎金屬質感的鉛灰色。 [cite: 3]</div>
+                    <div class="content-text">兩旁是無邊無際的泰加林，挺拔的落葉松與白樺樹像一排排肅立的士兵，在清冷的風中巍然不動。高緯度的寒意此時穿透車窗，讓露營車內的溫度驟降。引擎蓋下方突然傳來一陣尖銳的異響，隨即儀表板上的機油警示燈亮起了刺眼的紅光。 [cite: 3]</div>
+                    <div class="content-text">夜緩緩將 316 露營車駛入公路上唯一的一處避風驛站——那是一座由粗糙紅磚與廢棄鐵軌搭建而成的老舊修車廠兼驛站。 [cite: 3]</div>
+                    <div class="page-number">2</div>
+                </div>
+            </div>
+
+            <div class="page flippable">
+                <div class="page-side front">
+                    <div class="content-text no-indent">這裡的空氣裡飄著濃烈的松焦油與生鐵鏽氣。 [cite: 3]</div>
+                    <div class="content-text no-indent">「砰！」 [cite: 3]</div>
+                    <div class="content-text">一個高大、挺拔的俄羅斯老人推開鐵門走了出來。他穿著一身漿洗得極其平整、甚至帶有折痕的舊軍綠色大衣，花白的頭髮理成一絲不苟的平頭，腰桿筆直得像一桿獵槍。 [cite: 3]</div>
+                    <div class="content-text">他是尤里（Yuri），這座荒原驛站的掌權者。 [cite: 3]</div>
+                    <div class="quote-box">「No permission, no entry.（無准不入。）」</div>
+                    <div class="content-text">尤里的英語不帶一絲情感，像極了西伯利亞冬日裡硬梆梆的凍土。雙方沒有多餘的寒暄。尤里接過夜遞過去的車輛檢修手冊，用戴著厚重皮革手套的手指重重敲了敲牆上的「工作條例」與「收費標準」——那上面用俄、英雙語寫著密密麻麻的規則，包括每一工時的收費、工具歸位、甚至嚴禁在廠區內抽菸的條款。 [cite: 3]</div>
+                    <div class="page-number">3</div>
+                </div>
+                <div class="page-side back">
+                    <div class="content-text no-indent">在尤里的王國裡，秩序是唯一的信仰。 [cite: 3]</div>
+                    <div class="content-text">他拒絕了夜試圖遞過去表示友好的一盒茶葉，神情冷峻得像一尊石雕。他指了指牆上指針精確移動的古董掛鐘，嚴肅地用手勢告知：現在是午休時間，距離下午的開工時間還有整整四十五分鐘，即便引擎漏油，也必須在警戒線外等候。 [cite: 3]</div>
+                    <div class="content-text">夜自嘲地嘆了口氣。</div>
+                    <div class="content-text">他拉緊了大衣領子，抱著手臂站在避風的鐵皮棚下。在尤里那雙不帶情感溫度的冰冷眼睛注視下，他感受到了久違的、來自「規則與控制」的壓迫感。這座驛站被尤里打理得乾淨得有些詭異，所有的扳手按尺寸大小排列在牆上，地上不見一絲油污，連廢棄的輪胎都像士兵排隊般堆疊在角落。 [cite: 3]</div>
+                    <div class="content-text">這是一種極致的、令人窒息的控制。 [cite: 3]</div>
+                    <div class="page-number">4</div>
+                </div>
+            </div>
+
+            <div class="page flippable">
+                <div class="page-side front">
+                    <div class="section-title">【第二幕：鐵律底下的崩毀與對稱】</div>
+                    <div class="content-text">四十五分鐘後，掛鐘敲響下午開工的鐘聲，不差一秒。 [cite: 3]</div>
+                    <div class="content-text">尤里這才默默戴上護目鏡，示意夜將車開進車庫。在等待車輛冷卻、排乾積油的空檔，漫長而壓抑的死寂在車庫裡蔓延。 [cite: 3]</div>
+                    <div class="content-text">夜坐在工作台旁的木椅上，取出了懷裡的水晶盒。火光般的掛燈下，他隨手抽出了一張牌。 [cite: 3]</div>
+                    <div class="quote-box" style="text-align: center; font-style: normal; font-weight: bold;">「IV. 皇帝 (The Emperor)」。</div>
+                    <div class="content-text">牌面上的皇帝端坐在石雕的王座上，手持權杖，眼神剛毅，背後是乾枯而堅硬的橙紅色山脈。這張牌代表著絕對的權威、秩序、控制與不可撼動的防線。 [cite: 3]</div>
+                    <div class="content-text">夜看著牌面，又看了看正在用扭力扳手、以精確力道咬合螺帽的尤里，心中泛起一陣奇異的共鳴。 [cite: 3]</div>
+                    <div class="page-number">5</div>
+                </div>
+                <div class="page-side back">
+                    <div class="content-text">他想起了自己的父親。那也是一個不擅長表達、永遠坐在沙發裡默默看著報紙，用沉默與規矩去管教孩子的男人。他與父親的關係，就像兩塊極其相似的、硬邦邦的鐵。 [cite: 3]</div>
+                    <div class="content-text">而在這七年裡，他自己又何嘗不是這樣一個「皇帝」？ [cite: 3]</div>
+                    <div class="content-text">他用「不哭症」作為高牆，用冷漠作為權杖，用機械式的磨豆、萃取與擦桌子，將自己禁錮在名為「紅塵寄處」的城堡裡。他自以為統治了悲傷，控制了遺憾，卻不知道自己只是活成了一具精確運轉、卻沒有溫度的發條人偶。 [cite: 3]</div>
+                    <div class="content-text">就在這時，夜的目光落在了車庫深處、一扇半開的木門內。那是一間與這冷硬車庫截然不同的房間。房間裡一塵不染，書桌上整齊地放著一個精緻的木雕潛艇模型，牆上掛著一張年輕俄羅斯軍人的照片，照片旁還擺著一束早已乾枯、卻被透明玻璃罩細心保護著的野花。 [cite: 3]</div>
+                    <div class="page-number">6</div>
+                </div>
+            </div>
+
+            <div class="page flippable">
+                <div class="page-side front">
+                    <div class="content-text no-indent">尤里注意到了夜的目光。那一瞬間，這位威嚴老人的眼神裡閃過一瞬極其劇烈的暴戾，像一頭領地被侵犯的野獸。但他隨即深深吸了一口氣，強行將那股情緒壓了下去，指關節因為過度用力握緊扳手而微微發白。 [cite: 3]</div>
+                    <div class="content-text">夜看懂了。照片裡那位穿著軍裝的年輕人再也不會回來了。 [cite: 3]</div>
+                    <div class="content-text">尤里所有的鐵律與控制，並非為了彰顯威嚴。那是至親離去、命運崩毀時，他唯一能抓住的救生圈。因為一旦失去秩序，他心底那座由失去至親所築成的廢墟，就會在西伯利亞的嚴寒裡徹底將他埋葬。 [cite: 3]</div>
+                    <div class="content-text">這兩個沉默的男人，隔著一張金屬工作台，在彼此的防護罩上，看見了相同的裂痕。 [cite: 3]</div>
+                    <div class="page-number">7</div>
+                </div>
+                <div class="page-side back">
+                    <div class="section-title">【第三幕：父性的溫熱與放手】</div>
+                    <div class="content-text">黃昏時分，車庫外的落日將泰加林染成一片悲傷的血橙色。 [cite: 3]</div>
+                    <div class="content-text">露營車檢修完畢，尤里摘下護目鏡，默默走到一旁的舊火爐前。他用粗糙的鐵勺盛起一碗熱氣騰騰的俄式酸辣肉湯，粗魯地往夜面前的工作台上一頓。 [cite: 3]</div>
+                    <div class="quote-box">「Eat.（吃。）」</div>
+                    <div class="content-text">他的聲音依舊乾冷，像命令，卻帶有一種不容拒絕的粗硬體溫。夜看著那碗在燈光下泛著琥珀色光澤的肉湯，耳畔的求婚樂音依舊在繞。 [cite: 3]</div>
+                    <div class="lyrics-box">「還未痛過 如何認真謙卑過……寫入神話的人 難道未曾 / 被這紅塵迷惘過……」</div>
+                    <div class="page-number">8</div>
+                </div>
+            </div>
+
+            <div class="page flippable">
+                <div class="page-side front">
+                    <div class="content-text no-indent">這歌詞是他七年前最得意的手筆，寫的是他身為紅塵仙俯瞰凡世、卻終究為愛沉淪的宿命，如今卻成了一場橫跨兩萬公里的無期徒刑。 [cite: 3]</div>
+                    <div class="content-text">他的思緒被熱湯的蒸汽燻得模糊，恍惚間，他又回到了南方那個被夕陽染成金黃色的下午。那天的他，單膝下跪，手裡捏著一枚因為緊張而被他揉得有些變形的銀戒，仰頭看著吧台後的女孩。 [cite: 3]</div>
+                    <div class="content-text">「照，嫁給我。」那時他自詡為神，以為能給她全世界最穩妥的庇護。 [cite: 3]</div>
+                    <div class="content-text">照接過戒指，卻沒有戴上，而是把它套在指尖俏皮地轉了個圈，眉眼裡全是江南煙雨般的嬌俏與促狹： [cite: 3]</div>
+                    <div class="quote-box">「寫入神話的人，難道真的不會被紅塵迷惘嗎？夜，這戒指我先收下，但可不算求婚成功喔。等往後你認認真真籌備好了，我再親自挑選最漂亮的嫁衣，答應你。」</div>
+                    <div class="page-number">9</div>
+                </div>
+                <div class="page-side back">
+                    <div class="content-text">那時的他笑著應允，以為餘生很長，他們還有無數個春天可以去選一件嫁衣。可他沒算到，那件嫁衣，照終究是沒能穿上。她只給他留下一枚帶著缺口的銀戒，和口袋裡那顆死去的、冰冷的海藍寶石。 [cite: 3]</div>
+                    <div class="content-text">夜閉上雙眼，舀起一勺熱湯送入嘴裡。酸辣的熱流順?他那幾近僵死、生鏽的喉嚨滑下去，燙得他心口一陣尖銳的微縮。 [cite: 3]</div>
+                    <div class="content-text">He 吞下熱湯，沒有過多糾結地付清了尤里在帳單上寫下的精確金額。隨後，他轉身從座位旁的手提箱裡，找出了一顆隨身攜帶、閃爍著溫潤微光的淨化晶石。 [cite: 3]</div>
+                    <div class="content-text">那是一顆曾由紅塵仙以歲月溫養過的晶體，在此刻金黃的暮色下，內部流轉著一抹如深水般的幽藍，安靜而溫暖。 [cite: 3]</div>
+                    <div class="page-number">10</div>
+                </div>
+            </div>
+
+            <div class="page flippable">
+                <div class="page-side front">
+                    <div class="content-text no-indent">夜伸出雙手，將這顆晶石遞了過去。尤里冷硬的面孔微微一滯。他粗厚、沾滿黑油的手指懸在半空，看著那顆散發著奇異暖意的晶石，遲疑了很久，才緩緩接過。 [cite: 3]</div>
+                    <div class="content-text">在晶石溫熱的觸感滲入他掌心的瞬間，這位老人的肩膀，極其輕微地，鬆垮了下來。他像是卸下了某種背負了多年的、沉重的盔甲。 [cite: 3]</div>
+                    <div class="content-text">尤里沒有收下這份禮物不給回報。他轉身走進那個整潔的房間，取出了一柄老舊但保養得極好的鋼製多功能軍刀，不由分說地塞進了夜的手心。 [cite: 3]</div>
+                    <div class="content-text">接著，尤里看到了副駕駛座上，那本地圖冊。看到了地圖上那些用紅筆畫出的愛心、歪歪扭扭的路線，以及照親手畫的小星星與塗鴉。 [cite: 3]</div>
+                    <div class="page-number">11</div>
+                </div>
+                <div class="page-side back">
+                    <div class="content-text no-indent">尤里粗大的手指撫過那條「霍爾果斯 → 冰島」的線，眼底那層鐵鑄的防線，徹底消融了。他轉過頭，看著夜。 [cite: 3]</div>
+                    <div class="content-text">這一次，他的眼神裡不再有防衛與冷漠，而是一種過來人的、如父親般的厚重與寬仁。他知道這個異鄉人為什麼要開著這台破車，跨越兩萬公里走向世界的盡頭。 [cite: 3]</div>
+                    <div class="quote-box">
+                        <strong>「Leonid.（列昂尼德，我兒子的名字。）」</strong>尤里拍了拍自己的胸口，又指了指那張乾枯的野花，<strong>「He loved wild flowers.（他喜歡野花。）」</strong> [cite: 3]
+                    </div>
+                    <div class="content-text">老人沉默了片刻，隨即用他那粗厚、滿是老繭的掌心，在夜的肩膀上，重重地按了一下。那力道極沉、極燙，像是在將他一輩子對秩序與愛的領悟，隔著布料傳遞過去。 [cite: 3]</div>
+                    <div class="page-number">12</div>
+                </div>
+            </div>
+
+            <div class="page flippable">
+                <div class="page-side front">
+                    <div class="quote-box"><strong>「Path is dangerous. Control the car, but... keep the heart wild.（旅途危險。控制住車子，但……讓心保持撒野。）」</strong>尤里用他生硬的英語，一字一句，像在交代一個無比重要的命令。 </div>
+                    <div class="content-text">夜的喉頭滾動了一下。他摸了摸口袋裡那張歌詞，又看了看胸前海藍寶石的輪廓。 </div>
+                    <div class="content-text">他突然在心底默念起自己曾為「父親」寫過的一首新歌：此時此刻，他終於明白，控制從來不是為了囚禁，而是為了給脆弱的靈魂一具不至於散落的骨架。 </div>
+                    <div class="content-text">引擎再次轟鳴，露營車緩緩駛出驛站。夜從後視鏡裡看著那個站在風沙與落日餘暉中的老人。尤里的身影筆直如初，像一尊永不倒塌的皇帝石雕，靜靜地守望著那片荒涼的泰加林。 </div>
+                    <div class="content-text">車輪向前，公路上落滿了金色的殘陽，而夜知道，他心底那座由自我控制築起的鋼鐵牢籠，在西伯利亞的第一陣寒風裡，終於，悄然打開了一扇門。 </div>
+                    <div class="page-number">13</div>
+                </div>
+                <div class="page-side back">
+                    <div class="cover-content" style="background:#f5efe4; border: 1px solid #cab9a7;">
+                        <div class="cover-title" style="font-size: 24px; color: #5a4b3e;">《紅塵再相會》</div>
+                        <div style="font-size:15px; color:#6b5344; margin: 20px 0; letter-spacing: 2px;">第五章 ｜ 全章完</div>
+                        <div style="font-size:12px; color:#b5a492; letter-spacing: 1px;">THANK YOU FOR READING</div>
+                    </div>
+                    <div class="page-number">14</div>
+                </div>
+            </div>
+
+        </div>
+        <div class="hint">?? 點擊書頁右側可翻開下一頁，點擊左側可退回前一頁。亦可搭配兩側懸浮按鈕。</div>
+    </div>
+
+    <script>
+        const pages = document.querySelectorAll('.page.flippable');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        let currentPage = 0;
+
+        // 動態重配 3D 空間中的 z-index 堆疊層次
+        function updateZIndices() {
+            pages.forEach((page, index) => {
+                if (index < currentPage) {
+                    page.style.zIndex = index; // 翻過去的沉在下方
+                } else {
+                    page.style.zIndex = pages.length - index; // 未翻的按順序疊在上方
+                }
+            });
+        }
+
+        // 綁定頁面點擊事件
+        pages.forEach((page, index) => {
+            page.addEventListener('click', () => {
+                if (index === currentPage) {
+                    // 點擊當前頁正面 -> 往前翻
+                    page.classList.add('flipped');
+                    currentPage++;
+                } else if (index === currentPage - 1) {
+                    // 點擊上一頁背面 -> 往回翻
+                    page.classList.remove('flipped');
+                    currentPage--;
+                }
+                updateZIndices();
+            });
+        });
+
+        // 側邊按鈕控制
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < pages.length) {
+                pages[currentPage].classList.add('flipped');
+                currentPage++;
+                updateZIndices();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage--;
+                pages[currentPage].classList.remove('flipped');
+                updateZIndices();
+            }
+        });
+
+        // 初始化
+        updateZIndices();
+    </script>
+</body>
+</html>
